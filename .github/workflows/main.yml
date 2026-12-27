@@ -1,0 +1,45 @@
+name: Compilar HEIDER-CCTV.apk
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilar y probar HEIDER CCTV
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ejecutar pruebas unitarias
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Compilar APK de instalación
+        run: gradle assembleDebug --stacktrace
+
+      - name: Renombrar APK oficial a HEIDER-CCTV.apk
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/HEIDER-CCTV.apk
+          ls -lh dist/HEIDER-CCTV.apk
+
+      - name: Publicar HEIDER-CCTV.apk como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: HEIDER-CCTV-APK
+          path: dist/HEIDER-CCTV.apk
+          retention-days: 90
