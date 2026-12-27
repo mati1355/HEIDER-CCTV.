@@ -28,7 +28,7 @@ class OnvifClient {
                 url = serviceUrl,
                 username = username,
                 password = password,
-                body = "<tds:GetDeviceInformation xmlns:tds="http://www.onvif.org/ver10/device/wsdl"/>"
+                body = "<tds:GetDeviceInformation xmlns:tds=\"http://www.onvif.org/ver10/device/wsdl\"/>"
             )
             val manufacturer = OnvifXmlParser.extractTagValue(infoResp, "Manufacturer") ?: "Desconocido"
             val model = OnvifXmlParser.extractTagValue(infoResp, "Model") ?: "Cámara ONVIF"
@@ -54,7 +54,7 @@ class OnvifClient {
                 url = mediaUrl,
                 username = username,
                 password = password,
-                body = "<trt:GetProfiles xmlns:trt="http://www.onvif.org/ver10/media/wsdl"/>"
+                body = "<trt:GetProfiles xmlns:trt=\"http://www.onvif.org/ver10/media/wsdl\"/>"
             )
             val supportsAudioBackchannel = profilesResp.contains("AudioOutputConfiguration", ignoreCase = true) ||
                 profilesResp.contains("AudioDecoderConfiguration", ignoreCase = true)
@@ -137,7 +137,7 @@ class OnvifClient {
     }
 
     private fun extractSectionXAddr(xml: String, sectionName: String): String? {
-        val sectionRegex = Regex("<(?:[a-zA-Z0-9_-]+:)?$sectionName\b[^>]*>(.*?)</(?:[a-zA-Z0-9_-]+:)?$sectionName>", RegexOption.DOT_MATCHES_ALL)
+        val sectionRegex = Regex("<(?:[a-zA-Z0-9_-]+:)?$sectionName\\b[^>]*>(.*?)</(?:[a-zA-Z0-9_-]+:)?$sectionName>", RegexOption.DOT_MATCHES_ALL)
         val body = sectionRegex.find(xml)?.groupValues?.get(1) ?: return null
         return OnvifXmlParser.extractTagValue(body, "XAddr")
     }

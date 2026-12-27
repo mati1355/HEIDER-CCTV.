@@ -154,14 +154,10 @@ fun AddCameraWizardScreen(
                 if (showZiiCamHelper) {
                     Text(
                         text = "Las cámaras que operan con ZiiCam suelen utilizar protocolo P2P cerrado en la nube y desactivan ONVIF/RTSP de fábrica. " +
-                            "Para verificar si tu unidad HX-G0008F-S2 expone puertos abiertos:
-" +
-                            "1. Busca la IP local de la cámara en tu router Wi-Fi.
-" +
-                            "2. Escribe esa IP abajo y pulsa 'Escanear puertos de esta IP'.
-" +
-                            "3. Si aparecen los puertos 554, 8554, 80 u 8899 abiertos, podrás conectarla por RTSP/ONVIF usando las credenciales reales de tu equipo.
-" +
+                            "Para verificar si tu unidad HX-G0008F-S2 expone puertos abiertos:\n" +
+                            "1. Busca la IP local de la cámara en tu router Wi-Fi.\n" +
+                            "2. Escribe esa IP abajo y pulsa 'Escanear puertos de esta IP'.\n" +
+                            "3. Si aparecen los puertos 554, 8554, 80 u 8899 abiertos, podrás conectarla por RTSP/ONVIF usando las credenciales reales de tu equipo.\n" +
                             "4. Si todos los puertos están cerrados, el firmware del fabricante bloquea el acceso a apps de terceros.",
                         style = MaterialTheme.typography.bodySmall
                     )

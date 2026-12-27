@@ -182,16 +182,10 @@ fun SettingsScreen(
                     color = Color.White
                 )
                 Text(
-                    text = "Por seguridad informática, HEIDER CCTV NO recomienda exponer puertos de cámaras directamente a Internet ni requiere pagar nube.
-
-" +
-                        "Métodos gratuitos recomendados:
-" +
-                        "• WireGuard VPN (en tu router o mini-PC en casa): tráfico cifrado extremo a extremo, velocidad nativa y sin intermediarios.
-" +
-                        "• Tailscale (plan personal gratuito): instala Tailscale en un equipo/router en tu red local como Subnet Router y activa la app Tailscale en tu Android.
-
-" +
+                    text = "Por seguridad informática, HEIDER CCTV NO recomienda exponer puertos de cámaras directamente a Internet ni requiere pagar nube.\n\n" +
+                        "Métodos gratuitos recomendados:\n" +
+                        "• WireGuard VPN (en tu router o mini-PC en casa): tráfico cifrado extremo a extremo, velocidad nativa y sin intermediarios.\n" +
+                        "• Tailscale (plan personal gratuito): instala Tailscale en un equipo/router en tu red local como Subnet Router y activa la app Tailscale en tu Android.\n\n" +
                         "Limitación técnica: requiere un equipo o router compatible encendido en la red donde están las cámaras.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFCBD5E1)

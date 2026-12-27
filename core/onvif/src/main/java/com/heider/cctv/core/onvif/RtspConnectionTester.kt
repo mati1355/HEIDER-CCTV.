@@ -30,12 +30,7 @@ class RtspConnectionTester {
                 val writer = OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8)
                 val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
 
-                val request = "DESCRIBE $rtspUrl RTSP/1.0
-CSeq: 1
-Accept: application/sdp
-User-Agent: HEIDER-CCTV/1.0
-
-"
+                val request = "DESCRIBE $rtspUrl RTSP/1.0\r\nCSeq: 1\r\nAccept: application/sdp\r\nUser-Agent: HEIDER-CCTV/1.0\r\n\r\n"
                 writer.write(request)
                 writer.flush()
 
