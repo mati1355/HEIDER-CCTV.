@@ -9,24 +9,38 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
@@ -38,6 +52,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,10 +63,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.heider.cctv.core.audio.TwoWayAudioManager
 import com.heider.cctv.core.database.CameraEntity
@@ -66,77 +86,312 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private data class QuickActionItem(
+    val title: String,
+    val icon: ImageVector,
+    val tint: Color,
+    val showDot: Boolean = false,
+    val onClick: () -> Unit
+)
+
 @Composable
 fun HomeDashboardScreen(
     cameras: List<CameraEntity>,
     unreadAlerts: Int,
     onNavigate: (String) -> Unit
 ) {
+    var showQuickEntry by remember { mutableStateOf(false) }
+
+    if (showQuickEntry) {
+        QuickEntryOverlayScreen(
+            unreadAlerts = unreadAlerts,
+            onBack = { showQuickEntry = false },
+            onNavigate = { route ->
+                showQuickEntry = false
+                onNavigate(route)
+            }
+        )
+        return
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Barra superior estilo "Mi hogar" con acciones rápidas
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = "Logotipo HEIDER CCTV",
-                        tint = Color(0xFF0EA5E9),
-                        modifier = Modifier.height(44.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Mi hogar",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
                     )
-                    Column {
-                        Text("HEIDER CCTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(
-                            "Videovigilancia profesional • 100% gratuita",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8)
+                    Text(
+                        text = "HEIDER CCTV • Vigilancia local",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFF94A3B8)
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { onNavigate("add_camera") }) {
+                        Icon(
+                            imageVector = Icons.Default.QrCodeScanner,
+                            contentDescription = "Escanear o agregar",
+                            tint = Color(0xFF38BDF8)
+                        )
+                    }
+                    IconButton(onClick = { onNavigate("add_camera") }) {
+                        Icon(
+                            imageVector = Icons.Default.AddCircleOutline,
+                            contentDescription = "Agregar cámara",
+                            tint = Color(0xFF10B981)
+                        )
+                    }
+                    IconButton(onClick = { onNavigate("live") }) {
+                        Icon(
+                            imageVector = Icons.Default.GridView,
+                            contentDescription = "Vista en cuadrícula",
+                            tint = Color(0xFF94A3B8)
                         )
                     }
                 }
             }
         }
 
+        // Fila de 5 accesos rápidos tipo barra de entrada rápida
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                DashboardShortcutCard("Mis cámaras (${cameras.size})", Modifier.weight(1f)) { onNavigate("devices") }
-                DashboardShortcutCard("Agregar dispositivo", Modifier.weight(1f)) { onNavigate("add_camera") }
+            val quickRow = listOf(
+                QuickActionItem(
+                    title = "Directo",
+                    icon = Icons.Default.Videocam,
+                    tint = Color(0xFF0EA5E9),
+                    onClick = { onNavigate("live") }
+                ),
+                QuickActionItem(
+                    title = "Alertas",
+                    icon = Icons.Default.Notifications,
+                    tint = Color(0xFF3B82F6),
+                    showDot = unreadAlerts > 0,
+                    onClick = { onNavigate("alerts") }
+                ),
+                QuickActionItem(
+                    title = "Buscar",
+                    icon = Icons.Default.Search,
+                    tint = Color(0xFF06B6D4),
+                    onClick = { onNavigate("add_camera") }
+                ),
+                QuickActionItem(
+                    title = "Equipos",
+                    icon = Icons.Default.Security,
+                    tint = Color(0xFF2563EB),
+                    onClick = { onNavigate("devices") }
+                ),
+                QuickActionItem(
+                    title = "Más",
+                    icon = Icons.Default.MoreHoriz,
+                    tint = Color(0xFF0284C7),
+                    onClick = { showQuickEntry = true }
+                )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                quickRow.forEach { action ->
+                    QuickIconTile(
+                        item = action,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
+        // Tarjeta de estado profesional HEIDER CCTV
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                DashboardShortcutCard("Cámaras en directo", Modifier.weight(1f)) { onNavigate("live") }
-                DashboardShortcutCard("Grabaciones", Modifier.weight(1f)) { onNavigate("recordings") }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(Color(0xFF0F172A), Color(0xFF1E3A5F))
+                        )
+                    )
+                    .clickable { onNavigate(if (cameras.isEmpty()) "add_camera" else "live") }
+                    .padding(18.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Centro de Seguridad Local",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "${cameras.size} cámara(s) • $unreadAlerts alerta(s) nueva(s) • Sin cuotas",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFFCBD5E1)
+                        )
+                    }
+                    Surface(
+                        color = Color(0xFF0EA5E9).copy(alpha = 0.2f),
+                        shape = CircleShape
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Security,
+                            contentDescription = null,
+                            tint = Color(0xFF38BDF8),
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .size(28.dp)
+                        )
+                    }
+                }
             }
         }
 
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                DashboardShortcutCard("Alertas ($unreadAlerts nuevas)", Modifier.weight(1f)) { onNavigate("alerts") }
-                DashboardShortcutCard("Configuración", Modifier.weight(1f)) { onNavigate("settings") }
-            }
-        }
-
+        // Estado vacío con botón central verde "+" o lista de cámaras registradas
         if (cameras.isEmpty()) {
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Aún no tienes cámaras registradas", fontWeight = FontWeight.Bold)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp, horizontal = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color(0xFF10B981))
+                                .clickable { onNavigate("add_camera") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Agregar equipo",
+                                tint = Color.White,
+                                modifier = Modifier.size(38.dp)
+                            )
+                        }
                         Text(
-                            "Usa el asistente para buscar cámaras ONVIF automáticamente en tu Wi-Fi o conectar una cámara IP / DVR / NVR por RTSP.",
-                            style = MaterialTheme.typography.bodySmall
+                            text = "Agregue equipos para comenzar la vigilancia",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center
                         )
-                        Button(onClick = { onNavigate("add_camera") }) {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                            Text("  Agregar mi primera cámara")
+                        Text(
+                            text = "Detecta cámaras ONVIF en tu Wi-Fi o conéctalas por IP / RTSP sin suscripciones.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF94A3B8),
+                            textAlign = TextAlign.Center
+                        )
+                        OutlinedButton(onClick = { onNavigate("add_camera") }) {
+                            Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Abrir asistente de conexión")
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Mis dispositivos (${cameras.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Ver directo",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color(0xFF38BDF8),
+                        modifier = Modifier.clickable { onNavigate("live") }
+                    )
+                }
+            }
+
+            items(cameras, key = { it.id }) { cam ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNavigate("live") },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0xFF0EA5E9).copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Videocam,
+                                contentDescription = null,
+                                tint = Color(0xFF38BDF8)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = cam.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${cam.host}:${cam.rtspPort}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF94A3B8)
+                            )
+                        }
+                        Surface(
+                            color = Color(0xFF10B981).copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = "Ver",
+                                color = Color(0xFF10B981),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
                         }
                     }
                 }
@@ -146,13 +401,103 @@ fun HomeDashboardScreen(
 }
 
 @Composable
-private fun DashboardShortcutCard(title: String, modifier: Modifier, onClick: () -> Unit) {
+private fun QuickIconTile(
+    item: QuickActionItem,
+    modifier: Modifier = Modifier
+) {
     Card(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = item.onClick),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Box(modifier = Modifier.padding(16.dp), contentAlignment = Alignment.CenterStart) {
-            Text(title, fontWeight = FontWeight.SemiBold)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(contentAlignment = Alignment.TopEnd) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(item.tint.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.title,
+                        tint = item.tint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                if (item.showDot) {
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFEF4444))
+                    )
+                }
+            }
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickEntryOverlayScreen(
+    unreadAlerts: Int,
+    onBack: () -> Unit,
+    onNavigate: (String) -> Unit
+) {
+    val allActions = listOf(
+        QuickActionItem("Directo", Icons.Default.Videocam, Color(0xFF0EA5E9)) { onNavigate("live") },
+        QuickActionItem("Alertas", Icons.Default.Notifications, Color(0xFF3B82F6), unreadAlerts > 0) { onNavigate("alerts") },
+        QuickActionItem("Buscar IP", Icons.Default.Search, Color(0xFF06B6D4)) { onNavigate("add_camera") },
+        QuickActionItem("Equipos", Icons.Default.Security, Color(0xFF2563EB)) { onNavigate("devices") },
+        QuickActionItem("Grabaciones", Icons.Default.PhotoLibrary, Color(0xFF10B981)) { onNavigate("recordings") },
+        QuickActionItem("Ajustes", Icons.Default.Settings, Color(0xFF6366F1)) { onNavigate("settings") },
+        QuickActionItem("Agregar", Icons.Default.Add, Color(0xFF14B8A6)) { onNavigate("add_camera") },
+        QuickActionItem("Escanear QR", Icons.Default.QrCodeScanner, Color(0xFF0284C7)) { onNavigate("add_camera") }
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Entrada rápida",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(4),
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(allActions) { item ->
+                QuickIconTile(item = item, modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
@@ -419,7 +764,7 @@ fun RecordingsScreen(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            label = { Text("Buscar por cámara o fecha (ej. 27/12/2026)") },
+            label = { Text("Buscar por cámara o fecha (ej. 29/12/2026)") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
